@@ -9,7 +9,8 @@
   "packageRules": [
     {
       "matchUpdateTypes": ["minor", "patch"],
-      "automerge": true
+      "automerge": true,
+      "groupName": "{{manager}} dependencies"
     }
   ]
 }
