@@ -6,6 +6,7 @@
   },
   "minimumReleaseAge": "3 days",
   "platformAutomerge": false,
+  "prHourlyLimit": 10,
   "packageRules": [
     {
       "matchUpdateTypes": ["minor", "patch"],
