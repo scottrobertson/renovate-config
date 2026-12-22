@@ -1,0 +1,6 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-inherited-schema.json",
+  "description": ["Skip any repo that doesn't have its own Renovate config."],
+  "onboarding": false,
+  "requireConfig": "required"
+}
