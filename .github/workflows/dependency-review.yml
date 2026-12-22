@@ -11,8 +11,7 @@ permissions: {}
 jobs:
   review:
     name: Dependency review
-    # default.json puts the dependency-review label on minor and major updates.
-    if: github.event.pull_request.user.login == 'renovate[bot]' && contains(github.event.pull_request.labels.*.name, 'dependency-review')
+    if: github.event.pull_request.user.login == 'renovate[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -54,7 +53,7 @@ jobs:
             2. Search the repo for how the dependency is used, including config files, CI and Dockerfiles.
             3. Work out if any of those changes affect this repo.
 
-            Use the safe verdict when nothing in the release notes affects how this repo uses the dependency. Use needs_review when something is likely to break, when the code needs changing, or when there are no release notes for a major version or a version below 1.0. Tests run separately, so don't ask for a review only because you can't run them.
+            Use the safe verdict when nothing in the release notes affects how this repo uses the dependency. Use needs_review when something is likely to break, when the code needs changing, or when there are no release notes for a major update or for a minor update below version 1.0. A patch update without release notes is fine if nothing else looks wrong. Tests run separately, so don't ask for a review only because you can't run them.
 
             Write the summary in plain English as short Markdown, 150 words at most. Start with the decision and the reason. Then list only the changes that matter to this repo, naming the files they affect.
           claude_args: |

@@ -10,10 +10,6 @@
     {
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true
-    },
-    {
-      "matchUpdateTypes": ["minor", "major"],
-      "addLabels": ["dependency-review"]
     }
   ]
 }
