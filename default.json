@@ -12,6 +12,13 @@
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true,
       "groupName": "{{manager}} dependencies"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action"],
+      "matchUpdateTypes": ["major"],
+      "automerge": true,
+      "groupName": "{{manager}} dependencies"
     }
   ]
 }
