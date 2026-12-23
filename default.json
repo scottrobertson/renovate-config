@@ -36,8 +36,8 @@
       "commitMessageSuffix": "({{manager}})"
     },
     {
-      "description": "Only npm lock file PRs merge themselves. The others might include releases from the last 7 days.",
-      "matchManagers": ["npm"],
+      "description": "Ruby repos need `cooldown: 7` in their Gemfile, or these can include releases from the last 7 days.",
+      "matchManagers": ["npm", "cargo", "bundler"],
       "matchUpdateTypes": ["lockFileMaintenance"],
       "automerge": true
     },

@@ -25,7 +25,13 @@ Add this as `renovate.json`:
 
 Minor and patch updates merge themselves once the repo's required checks pass. So do GitHub Actions updates, including major ones. Other major updates wait for a person.
 
-Lock files are rebuilt every Monday, which updates the packages your dependencies rely on. npm ones merge themselves. Bundler and Cargo ones wait for a person, because Renovate can't be sure they skip releases from the last 7 days.
+Lock files are rebuilt every Monday, which updates the packages your dependencies rely on. npm, Cargo and Bundler ones merge themselves, and skip releases from the last 7 days.
+
+Ruby repos have to set that wait in their Gemfile, with Bundler 4.0.13 or later:
+
+```ruby
+source "https://rubygems.org", cooldown: 7
+```
 
 See [default.json](default.json) for the full rules.
 
