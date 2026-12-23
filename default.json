@@ -1,10 +1,17 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": [
+    "config:recommended",
+    ":configMigration",
+    "helpers:pinGitHubActionDigestsToSemver"
+  ],
   "dependencyDashboard": {
     "enabled": false
   },
-  "minimumReleaseAge": "3 days",
+  "timezone": "Europe/London",
+  "automergeSchedule": ["* 10-16 * * *"],
+  "minimumReleaseAge": "7 days",
+  "osvVulnerabilityAlerts": true,
   "platformAutomerge": false,
   "prHourlyLimit": 10,
   "packageRules": [
@@ -17,6 +24,13 @@
       "matchManagers": ["github-actions"],
       "matchDepTypes": ["action"],
       "matchUpdateTypes": ["major"],
+      "automerge": true,
+      "groupName": "{{manager}} dependencies"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action", "workflow"],
+      "matchUpdateTypes": ["pin", "pinDigest", "digest"],
       "automerge": true,
       "groupName": "{{manager}} dependencies"
     }
