@@ -9,11 +9,13 @@
     "enabled": false
   },
   "timezone": "Europe/London",
-  "automergeSchedule": ["* 10-16 * * *"],
+  "schedule": ["* 10-23 * * *"],
+  "automergeSchedule": ["* 10-23 * * *"],
   "minimumReleaseAge": "7 days",
   "osvVulnerabilityAlerts": true,
-  "platformAutomerge": false,
+  "platformAutomerge": true,
   "prHourlyLimit": 10,
+  "prHeader": "",
   "packageRules": [
     {
       "matchUpdateTypes": ["minor", "patch"],
