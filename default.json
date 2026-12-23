@@ -27,13 +27,8 @@
     },
     {
       "description": "Renovate can't tell how old these kinds of update are, so with a minimum age they would wait forever.",
-      "matchUpdateTypes": ["lockFileMaintenance", "replacement", "pin", "bump", "lockfileUpdate", "rollback"],
+      "matchUpdateTypes": ["lockFileMaintenance", "replacement", "pin", "pinDigest", "bump", "lockfileUpdate", "rollback"],
       "minimumReleaseAge": null
-    },
-    {
-      "description": "Renovate doesn't give digest updates a release date, so their release age check would stay pending forever.",
-      "matchUpdateTypes": ["pinDigest", "digest"],
-      "minimumReleaseAgeBehaviour": "timestamp-optional"
     },
     {
       "description": "Each package manager gets its own lock file PR.",
