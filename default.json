@@ -35,6 +35,12 @@
       "matchUpdateTypes": ["pin", "pinDigest", "digest"],
       "automerge": true,
       "groupName": "{{manager}} dependencies"
+    },
+    {
+      "description": "Repos always use the latest version of the workflows in this repo. Pinning them would open a PR in every repo after each commit here.",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["scottrobertson/renovate-config"],
+      "enabled": false
     }
   ]
 }

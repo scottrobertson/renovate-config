@@ -1,0 +1,45 @@
+The [Renovate](https://docs.renovatebot.com) setup shared by my repos.
+
+## Renovate config
+
+Add this as `renovate.json`:
+
+```json
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["local>scottrobertson/renovate-config"]
+}
+```
+
+Minor and patch updates merge themselves once the repo's required checks pass. So do GitHub Actions updates, including major ones. Other major updates wait for a person. See [default.json](default.json) for the full rules.
+
+## Review update
+
+A workflow that asks Claude to read each Renovate pull request, including the release notes, and check them against how the repo uses the package.
+
+- **Nothing to worry about:** the check passes.
+- **Needs a look:** the check fails, and a comment on the pull request says why.
+- **The review didn't finish:** the check fails.
+
+Pull requests from anyone else skip the review and pass.
+
+To use it, add a `CLAUDE_CODE_OAUTH_TOKEN` secret, made with `claude setup-token`, and this workflow:
+
+```yaml
+name: Review update
+
+on: pull_request
+
+permissions: {}
+
+jobs:
+  review-update:
+    uses: scottrobertson/renovate-config/.github/workflows/review-update.yml@main
+    permissions:
+      contents: read
+      pull-requests: write
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+```
+
+To stop updates merging until they pass, make `review-update / Verdict` a required check.
