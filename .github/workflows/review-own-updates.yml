@@ -1,0 +1,16 @@
+name: Review own updates
+
+on: pull_request
+
+permissions: {}
+
+jobs:
+  # Calls the copy of the workflow in the pull request. An update to it gets reviewed by
+  # the updated version, so a broken one fails here before the other repos pick it up.
+  review-update:
+    uses: ./.github/workflows/review-update.yml
+    permissions:
+      contents: read
+      pull-requests: write
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
