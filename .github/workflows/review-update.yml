@@ -133,7 +133,9 @@ jobs:
 
       # Renovate rebases often, so we only keep the latest comment. Each review posts a new
       # one, because an edited comment stays above newer pushes and looks out of date.
+      # A new push cancels the review that's running, and the next review posts the comment.
       - name: Post the comment
+        if: needs.review.result != 'cancelled'
         env:
           GH_TOKEN: ${{ github.token }}
           COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
@@ -150,5 +152,5 @@ jobs:
       - name: Fail unless Claude said it's fine
         if: fromJSON(needs.review.outputs.answer || '{}').verdict != 'ok'
         run: |
-          echo "::error::This update needs a look. The pull request has a comment that says why."
+          echo "::error::Claude didn't approve this update."
           exit 1
