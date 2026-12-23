@@ -4,6 +4,7 @@
     "config:best-practices",
     "helpers:pinGitHubActionDigestsToSemver"
   ],
+  "ignorePresets": [":pinDevDependencies"],
   "dependencyDashboard": {
     "enabled": false
   },
