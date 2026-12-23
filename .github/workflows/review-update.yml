@@ -128,7 +128,7 @@ jobs:
             else
               "> [!CAUTION]\n> **The review failed.** Run it again, or check this update yourself."
             end,
-            "\n<sub>Claude review of \(env.COMMIT) · [View run](\(env.RUN))</sub>"
+            "\nClaude review for commit \(env.COMMIT). [View run](\(env.RUN))"
           ' <<< "$ANSWER" > comment.md
 
       # Renovate rebases often, so we only keep the latest comment. Each review posts a new
