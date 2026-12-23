@@ -121,12 +121,12 @@ jobs:
 
             "<!-- review-update -->",
             if .verdict == "ok" then
-              "> [!TIP]\n> **Looks good.** \(.summary | safe)"
+              "### ✅ Looks good\n\(.summary | safe)"
             elif .verdict == "look" then
-              "> [!WARNING]\n> **Needs a look before it merges.** \(.summary | safe)",
+              "### ⚠️ Needs a look before it merges\n\(.summary | safe)",
               (.reasons[:3][] | "\n#### \(.title | safe)\n\(.detail | safe)")
             else
-              "> [!CAUTION]\n> **The review failed.** Run it again, or check this update yourself."
+              "### ❌ The review failed\nRun it again, or check this update yourself."
             end,
             "\nClaude review for commit \(env.COMMIT). [View run](\(env.RUN))"
           ' <<< "$ANSWER" > comment.md
