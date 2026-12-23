@@ -43,7 +43,7 @@ A workflow that asks Claude to read each Renovate pull request, including the re
 - **Needs a look:** the check fails.
 - **The review didn't finish:** the check fails.
 
-It explains the result in a comment on the pull request. There's only ever one comment, which is updated each time the pull request changes.
+It explains the result in a comment on the pull request. Each time the pull request changes, it posts a new comment and deletes the old one.
 
 Pull requests from anyone else skip the review and pass.
 

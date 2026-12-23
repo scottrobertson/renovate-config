@@ -131,7 +131,8 @@ jobs:
             "\n<sub>Claude review of \(env.COMMIT) · [View run](\(env.RUN))</sub>"
           ' <<< "$ANSWER" > comment.md
 
-      # Renovate rebases often, so there's only ever one comment, showing the latest result.
+      # Renovate rebases often, so we only keep the latest comment. Each review posts a new
+      # one, because an edited comment stays above newer pushes and looks out of date.
       - name: Post the comment
         env:
           GH_TOKEN: ${{ github.token }}
@@ -140,11 +141,11 @@ jobs:
           existing=$(gh api "$COMMENTS" --paginate --jq '
             .[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- review-update -->"))) | .url')
 
-          if [ -n "$existing" ]; then
-            gh api -X PATCH "$existing" -F body=@comment.md --silent
-          else
-            gh api -X POST "$COMMENTS" -F body=@comment.md --silent
-          fi
+          gh api -X POST "$COMMENTS" -F body=@comment.md --silent
+
+          for comment in $existing; do
+            gh api -X DELETE "$comment" --silent
+          done
 
       - name: Fail unless Claude said it's fine
         if: fromJSON(needs.review.outputs.answer || '{}').verdict != 'ok'
