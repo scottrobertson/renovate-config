@@ -65,6 +65,21 @@
       "groupName": "{{manager}} dependencies"
     },
     {
+      "description": "A repo can set its Ruby version in several files, which all have to match.",
+      "matchDepNames": ["ruby", "docker.io/library/ruby"],
+      "groupName": "Ruby"
+    },
+    {
+      "description": "A repo can set its Node version in several files, which all have to match.",
+      "matchDepNames": ["node"],
+      "groupName": "Node"
+    },
+    {
+      "description": "A repo can set its Rust version in several files, which all have to match.",
+      "matchDepNames": ["rust"],
+      "groupName": "Rust"
+    },
+    {
       "description": "Repos always use the latest version of the workflows in this repo. Pinning them would open a PR in every repo after each commit here.",
       "matchManagers": ["github-actions"],
       "matchPackageNames": ["scottrobertson/renovate-config"],
