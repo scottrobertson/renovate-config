@@ -1,5 +1,17 @@
 The [Renovate](https://docs.renovatebot.com) setup shared by my repos.
 
+```mermaid
+flowchart LR
+  renovate[Renovate opens a PR] --> tests[Tests]
+  renovate --> socket[Socket malware scan]
+  renovate --> claude[Claude review]
+  tests --> passed{All passed?}
+  socket --> passed
+  claude --> passed
+  passed -- Yes --> merge[Merges itself]
+  passed -- No --> person[Waits for a person]
+```
+
 ## Renovate config
 
 Add this as `renovate.json`:
