@@ -81,6 +81,18 @@
       "groupName": "Rust"
     },
     {
+      "description": "A repo can set its Go version in several files, which all have to match.",
+      "matchDepNames": ["go", "golang"],
+      "groupName": "Go"
+    },
+    {
+      "description": "Renovate treats the version in go.mod as a minimum, so it doesn't update it by default.",
+      "matchManagers": ["gomod"],
+      "matchDepNames": ["go"],
+      "matchDepTypes": ["golang"],
+      "rangeStrategy": "bump"
+    },
+    {
       "description": "Repos always use the latest version of the workflows in this repo. Pinning them would open a PR in every repo after each commit here.",
       "matchManagers": ["github-actions"],
       "matchPackageNames": ["scottrobertson/renovate-config"],
