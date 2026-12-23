@@ -38,7 +38,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           mkdir .review
-          gh pr view "$PR" > .review/pull-request.md
+          gh pr view "$PR" --json title,body --jq '.title, .body' > .review/pull-request.md
           gh pr diff "$PR" > .review/changes.diff
 
       - name: Ask Claude
