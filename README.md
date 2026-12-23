@@ -18,8 +18,10 @@ Minor and patch updates merge themselves once the repo's required checks pass. S
 A workflow that asks Claude to read each Renovate pull request, including the release notes, and check them against how the repo uses the package.
 
 - **Nothing to worry about:** the check passes.
-- **Needs a look:** the check fails, and a comment on the pull request says why.
+- **Needs a look:** the check fails.
 - **The review didn't finish:** the check fails.
+
+It explains the result in a comment on the pull request. There's only ever one comment, which is updated each time the pull request changes.
 
 Pull requests from anyone else skip the review and pass.
 

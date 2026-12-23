@@ -54,7 +54,7 @@ jobs:
             --max-turns 30
             --permission-mode dontAsk
             --tools Read,Grep,Glob
-            --json-schema '{"type": "object", "properties": {"verdict": {"enum": ["ok", "look"]}, "reasons": {"type": "array", "items": {"type": "string"}}}, "required": ["verdict", "reasons"], "additionalProperties": false}'
+            --json-schema '{"type": "object", "properties": {"verdict": {"enum": ["ok", "look"]}, "summary": {"type": "string"}, "reasons": {"type": "array", "items": {"type": "object", "properties": {"title": {"type": "string"}, "detail": {"type": "string"}}, "required": ["title", "detail"], "additionalProperties": false}}}, "required": ["verdict", "summary", "reasons"], "additionalProperties": false}'
           prompt: |
             Renovate opened a pull request that updates dependencies in this repository.
             Decide whether a person needs to look at it before it merges.
@@ -85,9 +85,17 @@ jobs:
             "look" on their own: a major version number, long release notes, missing release
             notes on a minor or patch update, or not being able to run the tests.
 
-            For "look", give one to three reasons. Make each one a short, plain sentence that
-            names the package and the file or feature it affects. Don't include links.
-            For "ok", leave the reasons empty.
+            Your answer is posted as a comment on the pull request:
+            - summary: one short sentence. For "ok", say why it's fine for this repository.
+              For "look", say what the main problem is.
+            - reasons: for "look", one to three separate problems, most important first.
+              For "ok", leave this empty.
+              - title: the problem in a few words.
+              - detail: one or two sentences on what it affects in this repository, and how
+                to fix it if that's clear.
+
+            Use plain, everyday words. Put package names, file names and commands in
+            backticks. Don't include links.
 
   verdict:
     name: Verdict
@@ -100,32 +108,46 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      - name: Pass, or ask for a look
+      # Release notes could trick Claude into repeating a link or tagging someone, so
+      # "safe" adds an invisible space that stops links, mentions and HTML from working.
+      - name: Write the comment
+        env:
+          ANSWER: ${{ needs.review.outputs.answer || '{}' }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          jq -r '
+            def safe: gsub("\\s+"; " ") | gsub("(?<c>[@#<\\]]|www|:(?=//))"; .c + "\u200b"; "i") | .[:500];
+
+            "<!-- review-update -->",
+            if .verdict == "ok" then
+              "> [!TIP]\n> **Looks good.** \(.summary | safe)"
+            elif .verdict == "look" then
+              "> [!WARNING]\n> **Needs a look before it merges.** \(.summary | safe)",
+              (.reasons[:3][] | "\n#### \(.title | safe)\n\(.detail | safe)")
+            else
+              "> [!CAUTION]\n> **The review failed.** Run it again, or check this update yourself."
+            end,
+            "\n<sub>Claude review of \(env.COMMIT) · [View run](\(env.RUN))</sub>"
+          ' <<< "$ANSWER" > comment.md
+
+      # Renovate rebases often, so there's only ever one comment, showing the latest result.
+      - name: Post the comment
         env:
           GH_TOKEN: ${{ github.token }}
-          ANSWER: ${{ needs.review.outputs.answer }}
-          GH_REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
+          COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
         run: |
-          verdict=$(jq -r '.verdict' <<< "$ANSWER")
+          existing=$(gh api "$COMMENTS" --paginate --jq '
+            .[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- review-update -->"))) | .url')
 
-          if [ "$verdict" = ok ]; then
-            echo "Claude found nothing that needs a look."
-            exit 0
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "$existing" -F body=@comment.md --silent
+          else
+            gh api -X POST "$COMMENTS" -F body=@comment.md --silent
           fi
 
-          if [ "$verdict" != look ]; then
-            echo "::error::Claude didn't finish the review. Run it again, or check the pull request yourself."
-            exit 1
-          fi
-
-          # Release notes could trick Claude into repeating a link or tagging someone.
-          # Neither works inside backticks.
-          reasons=$(jq -r '.reasons[:3][] | gsub("[`\\s]+"; " ") | "- `\(.[:300])`"' <<< "$ANSWER")
-
-          # Renovate rebases often, so update the last comment rather than adding another.
-          gh pr comment "$PR" --edit-last --create-if-none \
-            --body "**This update needs a look before it merges**"$'\n\n'"$reasons"
-
-          echo "::error::Claude thinks this update needs a look. The reasons are in a comment on the pull request."
+      - name: Fail unless Claude said it's fine
+        if: fromJSON(needs.review.outputs.answer || '{}').verdict != 'ok'
+        run: |
+          echo "::error::This update needs a look. The pull request has a comment that says why."
           exit 1
