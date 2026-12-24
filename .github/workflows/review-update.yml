@@ -159,7 +159,6 @@ jobs:
             {
               model: $model,
               seconds: (($result.duration_ms // 0) / 1000 | round),
-              turns: $result.num_turns,
               cost: $result.total_cost_usd,
               context: ([$replies[].usage | .input_tokens + .cache_creation_input_tokens + .cache_read_input_tokens] | max),
               context_limit: $result.modelUsage[$model // ""].contextWindow,
@@ -189,13 +188,13 @@ jobs:
           ANSWER: ${{ needs.review.outputs.answer || '{}' }}
           STATS: ${{ needs.review.outputs.stats || '{}' }}
           COMMIT: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.server_url }}/${{ github.repository }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           jq -r '
             def safe: gsub("\\s+"; " ") | gsub("(?<c>[@#<\\]]|www|:(?=//))"; .c + "\u200b"; "i") | .[:500];
             def model_name: ltrimstr("claude-") | sub("(?<a>\\d)-(?<b>\\d)"; "\(.a).\(.b)") | sub("-"; " ") | (.[:1] | ascii_upcase) + .[1:];
             def dollars: (. * 100 | round) | "$\(. / 100 | floor).\(. % 100 | tostring | if length < 2 then "0" + . else . end)";
-            def count($word): "\(.) \($word)\(if . == 1 then "" else "s" end)";
             def context: "\(.context / 1000 | round)k context" + if .context_limit then " (\(.context * 100 / .context_limit | round)%)" else "" end;
 
             (env.STATS | fromjson) as $stats |
@@ -209,15 +208,16 @@ jobs:
             else
               "### ❌ The review failed\nRun it again, or check this update yourself."
             end,
-            "\nClaude review for commit \(env.COMMIT). [View run](\(env.RUN))",
-            ($stats | select(.model and .files) |
+            ($stats |
               ([
-                (.model | model_name),
-                (select(.turns) | "\(.seconds)s", (.turns | count("turn")), (.cost | dollars)),
+                (select(.model) | .model | model_name),
+                (select(.cost) | "\(.seconds)s", (.cost | dollars)),
                 (select(.context) | context),
-                "Read \(.files | length | count("file"))"
+                (select(.files) | .files | length | "Read \(.) file\(if . == 1 then "" else "s" end)"),
+                "<a href=\"\(env.REPO)/commit/\(env.COMMIT)\">\(env.COMMIT[:7])</a>",
+                "<a href=\"\(env.RUN)\">View run</a>"
               ] | join(" · ")) as $line |
-              if .files == [] then
+              if (.files // []) == [] then
                 "\n\($line)"
               else
                 "\n<details>\n<summary>\($line)</summary>\n",
