@@ -211,12 +211,12 @@ jobs:
             end,
             "\nClaude review for commit \(env.COMMIT). [View run](\(env.RUN))",
             ($stats | select(.model and .files) |
-              "<sub>\([
+              ([
                 (.model | model_name),
-                (select(.turns) | "\(.seconds)s", (.turns | count("turn")), "\(.cost | dollars) at API prices"),
+                (select(.turns) | "\(.seconds)s", (.turns | count("turn")), (.cost | dollars)),
                 (select(.context) | context),
                 "Read \(.files | length | count("file"))"
-              ] | join(" · "))</sub>" as $line |
+              ] | join(" · ")) as $line |
               if .files == [] then
                 "\n\($line)"
               else
