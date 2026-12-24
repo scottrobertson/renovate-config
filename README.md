@@ -43,7 +43,7 @@ A workflow that asks Claude to read each Renovate pull request, including the re
 - **Needs a look:** the check fails.
 - **The review didn't finish:** the check fails.
 
-It explains the result in a comment on the pull request. Each time the pull request changes, it posts a new comment and deletes the old one.
+It explains the result in a comment on the pull request. Each time the pull request changes, it marks the old comment as out of date while it reviews again, then posts a new comment and deletes the old one.
 
 The last line of the comment shows the model, time, turns, cost and context used. It opens to list the files Claude read. The cost is what the review would be at API prices, not what a Claude subscription is charged.
 

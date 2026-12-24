@@ -10,6 +10,32 @@ on:
 permissions: {}
 
 jobs:
+  mark-old-comment:
+    name: Mark old comment
+    if: >-
+      github.event.pull_request.user.login == 'renovate[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Say a new review is running
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh api "$COMMENTS" --paginate --jq '
+            .[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- review-update -->")))
+            | select(.body | contains("> ⏳ ") | not)
+            | {url, body: (.body | sub("-->\\s*"; "-->\n> ⏳ **Claude is reviewing this again.** The result below is from the last review. [View run](\(env.RUN))\n\n"))}
+            | @json
+          ' | while read -r comment; do
+            jq '{body}' <<< "$comment" | gh api -X PATCH "$(jq -r .url <<< "$comment")" --input - --silent
+          done
+
   # Claude reads text written by strangers, like release notes, so this job can't
   # change anything on GitHub.
   review:
@@ -147,7 +173,7 @@ jobs:
 
   verdict:
     name: Verdict
-    needs: review
+    needs: [mark-old-comment, review]
     # GitHub counts a skipped check as passed, so this has to run even when the review
     # fails or is cancelled.
     if: always() && needs.review.result != 'skipped'
