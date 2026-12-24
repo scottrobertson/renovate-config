@@ -10,21 +10,18 @@
   },
   "timezone": "Europe/London",
   "schedule": ["* 10-23 * * *"],
-  "minimumReleaseAge": "7 days",
-  "minimumReleaseAgePackageManager": "7 days",
+  "minimumReleaseAge": "3 days",
+  "minimumReleaseAgePackageManager": "3 days",
   "minimumReleaseAgePackageManagerSync": true,
-  "npm": {
-    "minimumReleaseAgePackageManager": "7 days"
+  "lockFileMaintenance": {
+    "description": "Renovate runs every 4 hours, so a window shorter than that could miss a day.",
+    "enabled": true,
+    "schedule": ["* 10-14 * * *"]
   },
   "osvVulnerabilityAlerts": true,
   "prHourlyLimit": 10,
   "prHeader": "",
   "packageRules": [
-    {
-      "description": "The best practices preset only waits 3 days for npm packages.",
-      "matchDatasources": ["npm"],
-      "minimumReleaseAge": "7 days"
-    },
     {
       "description": "Renovate can't tell how old these kinds of update are, so with a minimum age they would wait forever.",
       "matchUpdateTypes": ["lockFileMaintenance", "replacement", "pin", "pinDigest", "bump", "lockfileUpdate", "rollback"],
@@ -37,7 +34,7 @@
       "commitMessageSuffix": "({{manager}})"
     },
     {
-      "description": "Ruby repos need `cooldown: 7` in their Gemfile, or these can include releases from the last 7 days.",
+      "description": "Ruby repos need `cooldown: 3` in their Gemfile, or these can include releases from the last 3 days.",
       "matchManagers": ["npm", "cargo", "bundler"],
       "matchUpdateTypes": ["lockFileMaintenance"],
       "automerge": true
