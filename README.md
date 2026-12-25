@@ -68,4 +68,11 @@ jobs:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 ```
 
+It runs on `ubuntu-latest`. To use a different runner, pass its label:
+
+```yaml
+    with:
+      runs-on: your-runner-label
+```
+
 To stop updates merging until they pass, make `review-update / Verdict` a required check.

@@ -2,6 +2,11 @@ name: Review update
 
 on:
   workflow_call:
+    inputs:
+      runs-on:
+        description: The runner to use for every job.
+        type: string
+        default: ubuntu-latest
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN:
         description: Made with `claude setup-token`. Reviews use that person's Claude subscription.
@@ -15,7 +20,7 @@ jobs:
     if: >-
       github.event.pull_request.user.login == 'renovate[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs-on }}
     timeout-minutes: 5
     permissions:
       pull-requests: write
@@ -43,7 +48,7 @@ jobs:
     if: >-
       github.event.pull_request.user.login == 'renovate[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs-on }}
     timeout-minutes: 10
     concurrency:
       group: review-update-${{ github.event.pull_request.number }}
@@ -176,7 +181,7 @@ jobs:
     # GitHub counts a skipped check as passed, so this has to run even when the review
     # fails or is cancelled.
     if: always() && needs.review.result != 'skipped'
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs-on }}
     timeout-minutes: 5
     permissions:
       pull-requests: write
