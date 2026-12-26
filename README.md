@@ -53,6 +53,8 @@ It explains the result in a comment on the pull request. Each time the pull requ
 
 The last line of the comment shows the model, time, cost, context used and the commit it reviewed. It opens to list the files Claude read. The cost is what the review would be at API prices, not what a Claude subscription is charged.
 
+When Renovate rebuilds a lock file, the comment also lists every package that changed. [Syft](https://github.com/anchore/syft) reads the lock files, so it works for any language Syft supports. If it can't make the list, the comment leaves it out and the check isn't affected.
+
 Pull requests from anyone else skip the review and pass.
 
 To use it, add a `CLAUDE_CODE_OAUTH_TOKEN` secret, made with `claude setup-token`, and this workflow:

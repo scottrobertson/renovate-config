@@ -175,9 +175,77 @@ jobs:
           ' "$LOG")
           echo "stats=$stats" >> "$GITHUB_OUTPUT"
 
+  # Renovate doesn't say which packages changed when it rebuilds a lock file.
+  packages:
+    name: List packages
+    if: >-
+      github.event.pull_request.user.login == 'renovate[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(github.event.pull_request.head.ref, 'lock-file-maintenance')
+    runs-on: ${{ inputs.runs-on }}
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      contents: read
+    outputs:
+      list: ${{ steps.compare.outputs.list }}
+    steps:
+      # GitHub checks out the pull request merged into main. The second commit is needed
+      # to get main on its own, which is HEAD^1.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Download Syft
+        id: syft
+        uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+
+      - name: Compare the lock files
+        id: compare
+        env:
+          SYFT: ${{ steps.syft.outputs.cmd }}
+          SYFT_CHECK_FOR_APP_UPDATE: "false"
+          # Syft leaves out npm dev dependencies by default.
+          SYFT_JAVASCRIPT_INCLUDE_DEV_DEPENDENCIES: "true"
+        run: |
+          before="$RUNNER_TEMP/before"
+          after="$RUNNER_TEMP/after"
+          mkdir "$before" "$after"
+
+          git diff --name-only --diff-filter=M -z HEAD^1 HEAD | while IFS= read -r -d '' file; do
+            mkdir -p "$(dirname "$before/$file")" "$(dirname "$after/$file")"
+            git show "HEAD^1:$file" > "$before/$file"
+            git show "HEAD:$file" > "$after/$file"
+          done
+
+          "$SYFT" scan "dir:$before" --quiet --output syft-json > "$RUNNER_TEMP/before.json"
+          "$SYFT" scan "dir:$after" --quiet --output syft-json > "$RUNNER_TEMP/after.json"
+
+          list=$(jq -cn --slurpfile before "$RUNNER_TEMP/before.json" --slurpfile after "$RUNNER_TEMP/after.json" '
+            # A lock file can have several versions of the same package.
+            def versions:
+              reduce .[0].artifacts[] as $package ({}; .[$package.name] += [$package.version])
+              | map_values(unique);
+
+            ($before | versions) as $old | ($after | versions) as $new |
+            [
+              ($old + $new | keys[]) as $name
+              | {name: $name, from: ($old[$name] // []), to: ($new[$name] // [])}
+              | select(.from != .to)
+            ] |
+            {
+              updated: (map(select(.from != [] and .to != [])) | length),
+              added: (map(select(.from == [])) | length),
+              removed: (map(select(.to == [])) | length),
+              packages: .[:300]
+            }
+          ')
+          echo "list=$list" >> "$GITHUB_OUTPUT"
+
   verdict:
     name: Verdict
-    needs: [mark-old-comment, review]
+    needs: [mark-old-comment, review, packages]
     # GitHub counts a skipped check as passed, so this has to run even when the review
     # fails or is cancelled.
     if: always() && needs.review.result != 'skipped'
@@ -192,6 +260,7 @@ jobs:
         env:
           ANSWER: ${{ needs.review.outputs.answer || '{}' }}
           STATS: ${{ needs.review.outputs.stats || '{}' }}
+          PACKAGES: ${{ needs.packages.outputs.list || '{}' }}
           COMMIT: ${{ github.event.pull_request.head.sha }}
           REPO: ${{ github.server_url }}/${{ github.repository }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -201,8 +270,10 @@ jobs:
             def model_name: ltrimstr("claude-") | sub("(?<a>\\d)-(?<b>\\d)"; "\(.a).\(.b)") | sub("-"; " ") | (.[:1] | ascii_upcase) + .[1:];
             def dollars: (. * 100 | round) | "$\(. / 100 | floor).\(. % 100 | tostring | if length < 2 then "0" + . else . end)";
             def context: "\(.context / 1000 | round)k context" + if .context_limit then " (\(.context * 100 / .context_limit | round)%)" else "" end;
+            def cell: map("`\(gsub("[`|\\s]+"; " ") | .[:100])`") | join(", ");
 
             (env.STATS | fromjson) as $stats |
+            (env.PACKAGES | fromjson) as $list |
 
             "<!-- review-update -->",
             if .verdict == "ok" then
@@ -213,6 +284,16 @@ jobs:
             else
               "### ❌ The review failed\nRun it again, or check this update yourself."
             end,
+            ($list | select((.packages // []) != []) |
+              "\n<details>\n<summary>Packages: \([
+                (select(.updated > 0) | "\(.updated) updated"),
+                (select(.added > 0) | "\(.added) added"),
+                (select(.removed > 0) | "\(.removed) removed")
+              ] | join(", "))</summary>\n",
+              "| Package | From | To |\n|---|---|---|",
+              (.packages[] | "| \([.name] | cell) | \(.from | cell) | \(if .to == [] then "Removed" else .to | cell end) |"),
+              (.updated + .added + .removed - (.packages | length) | select(. > 0) | "\nand \(.) more"),
+              "\n</details>"),
             ($stats |
               ([
                 (select(.model) | .model | model_name),
