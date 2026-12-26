@@ -25,9 +25,11 @@ Add this as `renovate.json`:
 
 Minor and patch updates merge themselves once the repo's required checks pass. So do GitHub Actions updates, including major ones. Other major updates wait for a person.
 
-Lock files are rebuilt every day, which updates the packages your dependencies rely on. npm, Cargo and Bundler ones merge themselves, and skip releases from the last 3 days.
+Updates open between 10:00 and midnight. Security fixes can open at any time.
 
-Lock files are rebuilt between 10:00 and 15:00, and other updates open from 15:00 to midnight. Rebuilding a lock file can update your own dependencies too, so running them at different times stops the same update getting two pull requests. Security fixes can open at any time.
+Lock files are rebuilt every Monday between 07:00 and 12:00, which updates the packages your dependencies rely on. npm, Cargo and Bundler ones merge themselves, and skip releases from the last 3 days.
+
+Rebuilding a lock file can update your own dependencies too, so other updates wait until 12:00 on Mondays. That stops the same update getting two pull requests.
 
 Turn on "Automatically delete head branches" in each repo's settings. Without it, Renovate finds the old lock file branch after a merge and opens the same pull request again.
 
