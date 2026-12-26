@@ -9,12 +9,12 @@
     "enabled": false
   },
   "timezone": "Europe/London",
-  "schedule": ["* 10-23 * * *"],
+  "schedule": ["* 15-23 * * *"],
   "minimumReleaseAge": "3 days",
   "minimumReleaseAgePackageManager": "3 days",
   "minimumReleaseAgePackageManagerSync": true,
   "lockFileMaintenance": {
-    "description": "Renovate runs every 4 hours, so a window shorter than that could miss a day.",
+    "description": "Rebuilding a lock file can include updates that would also get their own PR, so the two run at different times of day. Renovate runs every 4 hours, so a window shorter than that could miss a day.",
     "enabled": true,
     "schedule": ["* 10-14 * * *"]
   },

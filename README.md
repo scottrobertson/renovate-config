@@ -27,6 +27,10 @@ Minor and patch updates merge themselves once the repo's required checks pass. S
 
 Lock files are rebuilt every day, which updates the packages your dependencies rely on. npm, Cargo and Bundler ones merge themselves, and skip releases from the last 3 days.
 
+Lock files are rebuilt between 10:00 and 15:00, and other updates open from 15:00 to midnight. Rebuilding a lock file can update your own dependencies too, so running them at different times stops the same update getting two pull requests. Security fixes can open at any time.
+
+Turn on "Automatically delete head branches" in each repo's settings. Without it, Renovate finds the old lock file branch after a merge and opens the same pull request again.
+
 Ruby repos have to set that wait in their Gemfile, with Bundler 4.0.13 or later:
 
 ```ruby
