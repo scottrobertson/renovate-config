@@ -169,7 +169,9 @@ jobs:
               context_limit: $result.modelUsage[$model // ""].contextWindow,
               files: ([
                 $calls[] | select(.name == "Read") | select(.id | IN($failed[]) | not)
-                | .input.file_path | ltrimstr(env.GITHUB_WORKSPACE + "/") | select(startswith(".review/") | not)
+                | .input.file_path | ltrimstr(env.GITHUB_WORKSPACE + "/")
+                # Claude also reads its own temporary files, which are outside the repo.
+                | select(startswith(".review/") or startswith("/") | not)
               ] | unique)
             }
           ' "$LOG")
