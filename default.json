@@ -5,6 +5,8 @@
     "helpers:pinGitHubActionDigestsToSemver"
   ],
   "ignorePresets": [":pinDevDependencies"],
+  "description": "npm 12 can't rebuild a lock file that includes Tailwind without this npmrc setting (npm/cli#9800).",
+  "npmrc": "allow-remote=all",
   "timezone": "Europe/London",
   "schedule": ["* 12-23 * * 1", "* 10-23 * * 0,2-6"],
   "minimumReleaseAge": "3 days",
