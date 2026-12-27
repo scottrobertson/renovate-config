@@ -39,6 +39,10 @@ Ruby repos have to set that wait in their Gemfile, with Bundler 4.0.13 or later:
 source "https://rubygems.org", cooldown: 3
 ```
 
+New Ruby, Node, Rust and Go versions wait until their official Docker image is out, so a file like `.ruby-version` updates in the same pull request as the Dockerfile. This applies to repos that don't use Docker too.
+
+If a repo sets the version in a Dockerfile, it also needs a version file like `.ruby-version` or `.tool-versions`. Without one, Renovate holds back new versions of that language.
+
 See [default.json](default.json) for the full rules.
 
 ## Review update

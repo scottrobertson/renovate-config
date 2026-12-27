@@ -89,6 +89,62 @@
       "rangeStrategy": "bump"
     },
     {
+      "description": "Docker images can come out days after a Ruby release, so files like .ruby-version wait for the image and update along with the Dockerfile.",
+      "matchDatasources": ["ruby-version"],
+      "matchDepNames": ["ruby"],
+      "overrideDatasource": "docker",
+      "overridePackageName": "ruby",
+      "extractVersion": "^(?<version>\\d+\\.\\d+\\.\\d+)$",
+      "sourceUrl": "https://github.com/ruby/ruby"
+    },
+    {
+      "description": "Docker images can come out days after a Node release, so files like .node-version wait for the image and update along with the Dockerfile.",
+      "matchDatasources": ["node-version", "github-releases"],
+      "matchDepNames": ["node"],
+      "overrideDatasource": "docker",
+      "overridePackageName": "node",
+      "extractVersion": "^(?<version>\\d+\\.\\d+\\.\\d+)$",
+      "sourceUrl": "https://github.com/nodejs/node"
+    },
+    {
+      "description": "Docker images can come out days after a Rust release, so files like .tool-versions wait for the image and update along with the Dockerfile.",
+      "matchDatasources": ["rust-version"],
+      "matchDepNames": ["rust"],
+      "overrideDatasource": "docker",
+      "overridePackageName": "rust",
+      "extractVersion": "^(?<version>\\d+\\.\\d+\\.\\d+)$",
+      "sourceUrl": "https://github.com/rust-lang/rust"
+    },
+    {
+      "description": "Docker images can come out days after a Go release, so files like go.mod wait for the image and update along with the Dockerfile.",
+      "matchDatasources": ["golang-version", "github-tags"],
+      "matchDepNames": ["go", "golang"],
+      "overrideDatasource": "docker",
+      "overridePackageName": "golang",
+      "extractVersion": "^(?<version>\\d+\\.\\d+\\.\\d+)$",
+      "sourceUrl": "https://github.com/golang/go"
+    },
+    {
+      "description": "Because these versions are looked up on Docker Hub, Renovate would try to add a Docker digest to files like .ruby-version.",
+      "matchManagers": ["asdf", "mise", "ruby-version", "nodenv", "nvm", "rust-toolchain", "bundler", "gomod", "github-actions"],
+      "matchDepNames": ["ruby", "node", "rust", "go", "golang"],
+      "pinDigests": false
+    },
+    {
+      "description": "New language versions get their own PR, separate from Docker digest updates. A digest update would otherwise count towards the minimum group size below.",
+      "matchDepNames": ["ruby", "docker.io/library/ruby", "node", "rust", "go", "golang"],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "additionalBranchPrefix": "version-"
+    },
+    {
+      "description": "A Dockerfile can't get a new language version by itself, it has to wait for a file like .ruby-version. That file waits 3 days, so the Dockerfile doesn't need its own wait. A repo with one Dockerfile and no version file won't get these updates.",
+      "matchManagers": ["dockerfile"],
+      "matchDepNames": ["ruby", "docker.io/library/ruby", "node", "rust", "golang"],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "minimumReleaseAge": null,
+      "minimumGroupSize": 2
+    },
+    {
       "description": "Repos always use the latest version of the workflows in this repo. Pinning them would open a PR in every repo after each commit here.",
       "matchManagers": ["github-actions"],
       "matchPackageNames": ["scottrobertson/renovate-config"],
