@@ -8,14 +8,14 @@
   "description": "npm 12 can't rebuild a lock file that includes Tailwind without this npmrc setting (npm/cli#9800).",
   "npmrc": "allow-remote=all",
   "timezone": "Europe/London",
-  "schedule": ["* 12-23 * * 1", "* 10-23 * * 0,2-6"],
+  "schedule": ["* 12-23 * * *"],
   "minimumReleaseAge": "3 days",
   "minimumReleaseAgePackageManager": "3 days",
   "minimumReleaseAgePackageManagerSync": true,
   "lockFileMaintenance": {
-    "description": "Rebuilding a lock file can include updates that would also get their own PR, so other updates start later on Mondays. Renovate runs every 4 hours, so a window shorter than that could miss a week.",
+    "description": "Rebuilding a lock file can include updates that would also get their own PR, so other updates start later in the day. Renovate runs every 4 hours, so a window shorter than that could miss a day.",
     "enabled": true,
-    "schedule": ["* 7-11 * * 1"]
+    "schedule": ["* 7-11 * * *"]
   },
   "osvVulnerabilityAlerts": true,
   "prHourlyLimit": 10,
