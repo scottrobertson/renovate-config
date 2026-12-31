@@ -19,6 +19,7 @@
   },
   "osvVulnerabilityAlerts": true,
   "prHourlyLimit": 10,
+  "rebaseWhen": "conflicted",
   "prHeader": "",
   "packageRules": [
     {

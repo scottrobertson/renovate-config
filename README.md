@@ -31,6 +31,8 @@ Lock files are rebuilt every day between 07:00 and 12:00, which updates the pack
 
 Rebuilding a lock file can update your own dependencies too, so other updates wait until 12:00. That stops the same update getting two pull requests.
 
+Pull requests are only rebased when they conflict with main. Rebasing every time main changes would rerun the checks and send another email for each update that's stuck. If a fix on main unblocks an update, tick the rebase box in its pull request.
+
 Turn on "Automatically delete head branches" in each repo's settings. Without it, Renovate finds the old lock file branch after a merge and opens the same pull request again.
 
 Ruby repos have to set that wait in their Gemfile, with Bundler 4.0.13 or later:
